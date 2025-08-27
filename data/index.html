@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 LED Control</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f4; text-align: center; margin-top: 50px; }
+        .container { background: #fff; padding: 30px; border-radius: 10px; display: inline-block; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        button { margin: 10px; padding: 15px 30px; font-size: 18px; border: none; border-radius: 5px; cursor: pointer; }
+        .on { background: #4CAF50; color: white; }
+        .off { background: #f44336; color: white; }
+        .toggle { background: #2196F3; color: white; }
+        #status { margin-top: 20px; font-size: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>ESP32 LED Control</h1>
+        <button class="on" onclick="sendAction('on')">LED ON</button>
+        <button class="off" onclick="sendAction('off')">LED OFF</button>
+        <button class="toggle" onclick="sendAction('toggle')">TOGGLE</button>
+        <div id="status">Status: Unknown</div>
+    </div>
+    <script>
+        function sendAction(action) {
+            fetch('/led', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ led_action: action })
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('status').innerText = 'Status: ' + data.status;
+            })
+            .catch(() => {
+                document.getElementById('status').innerText = 'Status: Error communicating with ESP32';
+            });
+        }
+    </script>
+</body>
+</html>
